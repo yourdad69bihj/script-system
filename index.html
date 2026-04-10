@@ -36,10 +36,10 @@
             font-size: 3.5rem; 
             font-weight: bold; 
             color: #fff; 
-            text-shadow: 0 0 15px rgba(255,255,255,0.2);
             margin: 20px 0;
         }
 
+        /* The Key Box Styling */
         #key-box {
             display: none;
             background: #000;
@@ -47,93 +47,124 @@
             padding: 20px;
             margin-top: 10px;
             cursor: pointer;
-            transition: 0.3s;
+            transition: all 0.3s ease;
+            position: relative;
         }
 
-        #key-box:hover { background: #080808; border-style: solid; }
-        
+        #key-box:hover { 
+            background: #0a0a0a; 
+            border-style: solid;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        #key-box:active { transform: scale(0.95); }
+
         .key-text { color: var(--main); font-weight: bold; font-family: monospace; font-size: 1.2rem; display: block; }
         .hint-copy { font-size: 10px; color: #444; margin-top: 5px; }
 
         .progress-bg { width: 100%; height: 4px; background: #222; border-radius: 10px; margin-top: 10px; overflow: hidden; }
         .progress-fill { height: 100%; background: var(--main); width: 100%; transition: width 1s linear; }
+
+        /* Notification Pop */
+        #copy-notif {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--main);
+            color: black;
+            font-size: 10px;
+            padding: 2px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: none;
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
         <h1>JORDAN AUTH</h1>
-        <p class="status">System Verification in Progress</p>
+        <p class="status">System Verification</p>
         
         <div id="timer-ui">
             <div id="timer">10:00</div>
             <div class="progress-bg">
                 <div id="bar" class="progress-fill"></div>
             </div>
-            <p style="color: #444; font-size: 11px; margin-top: 15px;">Please wait for the server to generate your unique access key.</p>
+            <p style="color: #444; font-size: 11px; margin-top: 15px;">Waiting for server response...</p>
         </div>
 
         <div id="key-box" onclick="copyKey()">
+            <div id="copy-notif">COPIED!</div>
             <span style="color: #888; font-size: 11px; text-transform: uppercase;">Your Unique Key</span>
             <span id="actual-key" class="key-text">GENERATING...</span>
-            <p class="hint-copy">CLICK TO COPY</p>
+            <p id="copy-hint" class="hint-copy">CLICK BOX TO COPY</p>
         </div>
     </div>
 
     <script>
-        let totalTime = 600; // 10 Minutes
+        let totalTime = 600; 
         let timeLeft = totalTime;
         const timerDisplay = document.getElementById('timer');
         const bar = document.getElementById('bar');
         const timerUI = document.getElementById('timer-ui');
         const keyBox = document.getElementById('key-box');
         const actualKey = document.getElementById('actual-key');
+        const copyNotif = document.getElementById('copy-notif');
 
         const countdown = setInterval(() => {
             timeLeft--;
             updateUI();
-            if (timeLeft <= 0) {
-                finish();
-            }
+            if (timeLeft <= 0) finish();
         }, 1000);
 
         function updateUI() {
             let mins = Math.floor(timeLeft / 60);
             let secs = timeLeft % 60;
             timerDisplay.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-            
             let percent = (timeLeft / totalTime) * 100;
             bar.style.width = percent + "%";
         }
 
         function finish() {
             clearInterval(countdown);
-            // Generate a random key every time it finishes
             const randomID = Math.random().toString(36).substring(2, 8).toUpperCase();
             actualKey.innerText = "JORDAN-" + randomID + "-" + Math.floor(1000 + Math.random() * 9000);
-            
             timerUI.style.display = 'none';
             keyBox.style.display = 'block';
         }
 
+        // --- THE CLICK TO COPY LOGIC ---
         function copyKey() {
-            navigator.clipboard.writeText(actualKey.innerText);
-            alert("Key Copied! Execute your script now.");
+            const textToCopy = actualKey.innerText;
+            
+            // Standard Copy Command
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                // Show "COPIED!" notification
+                copyNotif.style.display = 'block';
+                document.getElementById('copy-hint').innerText = "COPIED TO CLIPBOARD!";
+                document.getElementById('copy-hint').style.color = "var(--main)";
+
+                // Hide it after 2 seconds
+                setTimeout(() => {
+                    copyNotif.style.display = 'none';
+                    document.getElementById('copy-hint').innerText = "CLICK BOX TO COPY";
+                    document.getElementById('copy-hint').style.color = "#444";
+                }, 2000);
+            });
         }
 
-        // HIDDEN BYPASS LOGIC
-        // No one knows this exists unless you tell them
+        // SECRET BYPASS: Type "freecode" on keyboard
         let typed = "";
         window.addEventListener('keydown', (e) => {
             typed += e.key.toLowerCase();
-            // Check for the secret phrase
             if (typed.includes("freecode")) {
                 timeLeft = 0;
                 updateUI();
                 finish();
-                typed = ""; // Reset
+                typed = ""; 
             }
-            // Keep the string short to prevent memory lag
             if (typed.length > 20) typed = typed.substring(1);
         });
     </script>
